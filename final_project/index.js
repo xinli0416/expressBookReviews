@@ -12,6 +12,22 @@ app.use("/customer",session({secret:"fingerprint_customer",resave: true, saveUni
 
 app.use("/customer/auth/*", function auth(req,res,next){
 //Write the authenication mechanism here
+    console.log("Entered auth:", req.method, req.originalUrl);
+    const  token = req.session.authorization?.accessToken;
+
+    if(!token) {
+        return res.status(401).json({ message: "Please log in first." });
+    }
+
+    try {
+        req.user = jwt.verify(token, process.env.JWT_SECRET, {
+            algorithms: ["HS256"]
+        });
+    } catch (error) {
+        return res.status(401).json({ message: "Invalid or expired login." });
+    }
+
+    next();
 });
  
 const PORT =5000;
