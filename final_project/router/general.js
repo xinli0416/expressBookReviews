@@ -2,6 +2,7 @@ const express = require('express');
 let books = require("./booksdb.js");
 let isValid = require("./auth_users.js").isValid;
 let users = require("./auth_users.js").users;
+const axios = require('axios');
 const public_users = express.Router();
 
 
@@ -31,8 +32,21 @@ public_users.post("/register", (req,res) => {
 // Get the book list available in the shop
 public_users.get('/',function (req, res) {
   //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+    return res.status(200).send(
+        JSON.stringify(books, null, 4)
+    );
 });
+
+public_users.get('/promise/books', function(req,res) {
+  axios.get('http://localhost:5000/')
+  .then(response => {
+    return res.status(200).send(JSON.stringify(response.data, null, 4));
+  })
+  .catch(error => {
+            return res.status(500).send(error.message);
+  });
+});
+
 
 // Get book details based on ISBN
 public_users.get('/isbn/:isbn',function (req, res) {
